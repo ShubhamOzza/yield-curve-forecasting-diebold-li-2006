@@ -1,0 +1,65 @@
+# Pre-registered before any model was fitted. Every setting the code uses lives here.
+# Disclosed in HISTORY.md entry 1: before writing this file I loaded the Liu-Wu yields and compared their means and
+# standard deviations over 1985-2000 with Table 1, to check the data could stand in for Fama-Bliss. Nothing else.
+paper:
+  cite: "Diebold, F. X. and Li, C. (2006). Forecasting the term structure of government bond yields. Journal of Econometrics 130(2), 337-364."
+  doi: "10.1016/j.jeconom.2005.03.005"
+
+data:
+  yields: liu_wu_monthly      # Liu and Wu (2021, JFE) zero-coupon yields from CRSP Treasury quotes, end of month, continuously compounded, percent
+  yields_url: "https://drive.google.com/uc?export=download&id=1-wmStGZHLx55dSYi3gQK2vb3F8dMw_Nb"
+  yields_page: "https://sites.google.com/view/jingcynthiawu/yield-data"
+  cross_check: fed_gsw        # Gurkaynak, Sack and Wright (2007) zero curve published by the Federal Reserve, SVENY01..SVENY10
+  gsw_url: "https://www.federalreserve.gov/data/yield-curve-tables/feds200628.csv"
+  gsw_maturities_years: [1, 2, 3, 5, 7, 10]
+  maturities: [3, 6, 9, 12, 15, 18, 21, 24, 30, 36, 48, 60, 72, 84, 96, 108, 120]   # months, as in the paper
+  start: "1985-01"
+  end: "2000-12"
+
+model:
+  lambda: 0.0609              # fixed, per month (p.347)
+  lambda_grid: [0.01, 0.20, 0.0005]   # robustness only: lambda that minimises the summed squared residual, 1985-2000
+  adf_regression: c           # constant, lags by SIC (BIC), as in Table 3's note
+  acf_lags: [1, 12, 30]
+
+forecast:
+  # Recursive estimation from 1985:1 to the forecast origin; origins from 1994:1 so that every target date is
+  # inside the sample (origin + h <= 2000:12). Every model is a direct h-step regression (footnote 11).
+  oos_start: "1994-01"
+  horizons: [1, 6, 12]
+  maturities: [3, 12, 36, 60, 120]
+  models: [ns_ar, ns_var, rw, slope, fb, cp, ar_yields, var_levels, var_changes, ecm1, ecm2, pca]
+  error_acf: {1: [1, 12], 6: [6, 18], 12: [12, 24]}
+  dm: {against: [rw, fb], horizons: [1, 12], nw_lags: h_minus_1, crit_10pct: 1.645}
+
+extension:
+  # The paper stops in 2000. Same recursive design, estimation still from 1985:1, origins 2001:1 to 2025:12 - h.
+  oos_start: "2001-01"
+  oos_end: "2025-12"
+  models: [ns_ar, rw, fb, ar_yields]
+
+quantlib:
+  # Independent check of the forward rates in the Fama-Bliss and Cochrane-Piazzesi regressions: ZeroCurve with
+  # continuous compounding and linear interpolation, forwardRate between the two maturities, on these origins.
+  dates: ["1994-01", "2000-12", "2025-12"]
+  tol: 1.0e-8                 # percent
+
+claims:
+  table1:
+    mean_tol: 0.10            # yield mean and sd within 0.10 points of Table 1 at every maturity
+    sd_tol: 0.10
+    rho1_tol: 0.02
+  lambda_peak_months: [29.5, 30.5]   # argmax of the curvature loading at lambda = 0.0609
+  identity_tol: 0.01                 # loadings of slope and curvature as printed on pp.341-342
+  factor_corr_abs_min: 0.95          # |corr| of each factor with its empirical proxy
+  table3_mean_tol: 0.25              # factor means within 0.25 points of Table 3
+  table3_rho1_tol: 0.03
+  adf: {beta1_reject_5pct: false, beta2_reject_5pct: false, beta3_reject_5pct: true}
+  residual_rmse_mean_max: 0.10       # mean over maturities of the residual RMSE (Table 2 average 0.064)
+  h1_ns_vs_rw_ratio_max: 1.05        # NS-AR RMSE within 5% of the random walk at every maturity, h = 1
+  h12_ns_beats_rw_all: true          # NS-AR RMSE below the random walk at all five maturities, h = 12
+  h12_ns_best_all: true              # NS-AR lowest RMSE of the twelve models at all five maturities, h = 12
+  h12_ns_var_worse: true             # NS-VAR above NS-AR at all five maturities, h = 12
+  h12_dm_rw_sig_min: 3               # DM statistic against RW significant at 10% (one-sided below -1.645) at >= 3 maturities
+  rmse_tol_rel: 0.25                 # reported only: share of the 5 x 12 x 3 paper RMSE cells within 25% of mine
+  extension_h12_beats_rw_min: 3      # after 2000: NS-AR beats RW at h = 12 at >= 3 of 5 maturities

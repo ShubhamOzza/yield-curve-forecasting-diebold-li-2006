@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+~$*
+
+# local only
+paper/*.pdf
+paper/*.png
+paper/*.txt
+data/
+reports/cache/
+LinkedIn_*
