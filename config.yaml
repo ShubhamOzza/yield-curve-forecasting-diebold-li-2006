@@ -63,3 +63,17 @@ claims:
   h12_dm_rw_sig_min: 3               # DM statistic against RW significant at 10% (one-sided below -1.645) at >= 3 maturities
   rmse_tol_rel: 0.25                 # reported only: share of the 5 x 12 x 3 paper RMSE cells within 25% of mine
   extension_h12_beats_rw_min: 3      # after 2000: NS-AR beats RW at h = 12 at >= 3 of 5 maturities
+
+post_hoc:                    # added after the first run (HISTORY.md entry 2); claims are scored on the registered version
+  # The registered window (origins 1994:1 onward, targets inside 2000:12) gives random-walk RMSEs well below Table 6
+  # (0.89 against 1.02 at 3 months, h = 12). The random walk has no parameters, so its RMSE depends only on the data
+  # and the window. Reading the window as target dates 1994:1 to 2000:12 (origins 1993:1 to 1999:12 at h = 12) brings
+  # the random walk within a few hundredths of the paper at every maturity and horizon, so the paper's evaluation
+  # window is target dates. Everything is reported under both windows; the extension gets the same treatment.
+  window: targets
+  extension_targets: ["2001-01", "2025-12"]
+  # Diagnostics only (no claim): my NS-AR row is biased about 0.5 points below Table 6 at 3 months while the other
+  # models' biases match. Two other ways of estimating the factor AR(1)s are reported to see whether either explains
+  # it: one-step AR(1) iterated h times, and the direct regression fitted once on the whole 1985-2000 sample (which
+  # uses future data, so it is not a valid forecast).
+  ns_ar_variants: [iterated, full_sample_lookahead]
