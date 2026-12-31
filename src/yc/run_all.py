@@ -177,6 +177,8 @@ def main() -> None:
                           "curvature": float(B["beta3"].corr(emp["curvature"]))}
     res["factor_pair_corr_max"] = float(B.corr().where(~np.eye(3, dtype=bool)).abs().max().max())
     rm = resid.pow(2).mean(axis=1).pow(0.5)
+    res["worst_fit_maxabs"] = float(resid.loc[rm.idxmax()].abs().max())
+    res["y1994"] = {str(m): float(Yall.loc["1994-12", m] - Yall.loc["1993-12", m]) for m in (3, 120)}
     res["fit_months"] = {"best": str(rm.idxmin()), "median": str(rm.sort_values().index[len(rm) // 2]),
                          "worst": str(rm.idxmax()), "best_rmse": rm.min(), "worst_rmse": rm.max()}
 
@@ -362,7 +364,7 @@ def tables_and_prose(res: dict, tg: dict, cfg: dict) -> None:
            "table1_rho1": "Table 1 rho(1) within 0.02 at all 17 maturities",
            "lambda_peak": "lambda = 0.0609 puts the curvature peak at 30 months",
            "identities": "Slope and curvature loading identities (pp.341-342) within 0.01",
-           "factor_corr": "Each factor correlates with its empirical proxy at |r| >= 0.95, paper's sign",
+           "factor_corr": "Each factor correlates with its empirical proxy at abs(r) >= 0.95, paper's sign",
            "table3_means": "Factor means within 0.25 of Table 3", "table3_rho1": "Factor rho(1) within 0.03 of Table 3",
            "adf_pattern": "ADF at 5%: beta 1 and beta 2 do not reject a unit root, beta 3 does",
            "residual_rmse": "Mean residual RMSE across maturities at most 0.10",
@@ -378,7 +380,81 @@ def tables_and_prose(res: dict, tg: dict, cfg: dict) -> None:
         rows.append({"Claim": lab[k], "Registered": "pass" if v["pass"] else "fail",
                      "Paper's window (post hoc)": ("pass" if p["pass"] else "fail") if p else "same"})
     T["claims"] = {"columns": list(rows[0]), "rows": rows}
+    rows = []
+    for name, src in (("Direct regression (the paper's method, my code)", None), ("Iterated one-step AR(1)", "iterated"),
+                      ("Direct, fitted once on the whole sample (look-ahead)", "full_sample_lookahead")):
+        for stat in ("mean", "rmse"):
+            row = {"Version": name, "Statistic": "mean error" if stat == "mean" else "RMSE"}
+            for mt in mats:
+                v = (res["forecast"]["targets"]["12"]["stats"]["ns_ar"][str(mt)] if src is None
+                     else res["ns_ar_variants"][src][str(mt)])[stat]
+                row[MLAB[mt]] = f"{v:.3f}"
+            rows.append(row)
+    for stat in ("mean", "rmse"):
+        rows.append({"Version": "Paper, Table 6", "Statistic": "mean error" if stat == "mean" else "RMSE",
+                     **{MLAB[mt]: f"{tg['table6']['models']['ns_ar'][str(mt)][stat]:.3f}" for mt in mats}})
+    T["ns_ar_variants"] = {"columns": list(rows[0]), "rows": rows}
     res["tables"] = T
+
+    # values the prose refers to
+    sm = lambda w, h, m, mt, k="rmse": res["forecast"][w][h]["stats"][m][str(mt)][k]
+    P: dict = {"lam_peak": f"{res['lambda']['peak_months']:.1f}", "lam_30": f"{res['lambda']['lambda_for_30']:.4f}"}
+    for w in ("registered", "targets"):
+        P[f"ratio12_{w}"] = {str(mt): sm(w, "12", "ns_ar", mt) / sm(w, "12", "rw", mt) for mt in mats}
+        P[f"beats12_{w}"] = sum(sm(w, "12", "ns_ar", mt) < sm(w, "12", "rw", mt) for mt in mats)
+        P[f"best12_{w}"] = ", ".join(NAMES[b] for b in (res["claims"] if w == "registered" else res["claims_post_hoc"])
+                                     ["h12_ns_best_all"]["best"])
+        P[f"dm12_sig_{w}"] = sum(v < -cfg["forecast"]["dm"]["crit_10pct"] for v in res["forecast"][w]["12"]["dm"]["rw"].values())
+        P[f"dm12_min_{w}"] = min(res["forecast"][w]["12"]["dm"]["rw"].values())
+        P[f"rw_gap_{w}"] = max(abs(sm(w, h, "rw", mt) / tg[k]["models"]["rw"][str(mt)]["rmse"] - 1)
+                               for h, k in (("1", "table4"), ("6", "table5"), ("12", "table6")) for mt in mats)
+    P["rw12_3m_registered"] = sm("registered", "12", "rw", 3)
+    P["rw12_3m_targets"] = sm("targets", "12", "rw", 3)
+    P["ns_bias3"] = sm("targets", "12", "ns_ar", 3, "mean")
+    P["ns_bias3_gap"] = P["ns_bias3"] - tg["table6"]["models"]["ns_ar"]["3"]["mean"]
+    P["other_bias3_gap_max"] = max(abs(sm("targets", "12", m, 3, "mean") - tg["table6"]["models"][m]["3"]["mean"])
+                                   for m in tg["table6"]["models"] if m != "ns_ar" and "3" in tg["table6"]["models"][m])
+    P["ns_sd_gap_max"] = max(abs(sm("targets", "12", "ns_ar", mt, "sd") - tg["table6"]["models"]["ns_ar"][str(mt)]["sd"])
+                             for mt in mats)
+    for w in ("registered", "targets"):
+        e = res["extension"][w]
+        P[f"ext_worse_all_{w}"] = all(e[h]["stats"]["ns_ar"][str(mt)]["rmse"] > e[h]["stats"]["rw"][str(mt)]["rmse"]
+                                      for h in e for mt in mats)
+        P[f"ext_ratio12_{w}"] = {str(mt): e["12"]["stats"]["ns_ar"][str(mt)]["rmse"] / e["12"]["stats"]["rw"][str(mt)]["rmse"]
+                                 for mt in mats}
+        P[f"ext_dm_sig_{w}"] = {h: sum(v > cfg["forecast"]["dm"]["crit_10pct"] for v in e[h]["dm"]["rw"].values()) for h in e}
+        P[f"ext_n12_{w}"] = e["12"]["n"]
+    eb = res["extension"]["targets"]["12"]["stats"]
+    P["ext_bias_ns_lo"] = min(eb["ns_ar"][str(mt)]["mean"] for mt in mats)
+    P["ext_bias_ns_hi"] = max(eb["ns_ar"][str(mt)]["mean"] for mt in mats)
+    P["ext_bias_rw_lo"] = min(eb["rw"][str(mt)]["mean"] for mt in mats)
+    P["ext_bias_rw_hi"] = max(eb["rw"][str(mt)]["mean"] for mt in mats)
+    P["ext_ratio12_min"] = min(P["ext_ratio12_targets"].values())
+    P["ext_ratio12_max"] = max(P["ext_ratio12_targets"].values())
+    P["ratio12_t_min"] = min(P["ratio12_targets"].values())
+    P["ratio12_t_max"] = max(P["ratio12_targets"].values())
+    P["lam_best_rmse_gap"] = max(abs(res["lambda_fit"]["rmse_ns_ar"]["targets"]["12"][str(mt)] - sm("targets", "12", "ns_ar", mt))
+                                 for mt in mats)
+    P["sse_gain"] = 1 - res["lambda_fit"]["sse_best"] / res["lambda_fit"]["sse_fixed"]
+    lam = cfg["model"]["lambda"]
+    P["loading_gap_30"] = res["lambda"]["peak_loading"] - float(ns.loadings([30.0], lam)[0, 2])
+    P["paper_ratio12"] = {str(mt): tg["table6"]["models"]["ns_ar"][str(mt)]["rmse"] / tg["table6"]["models"]["rw"][str(mt)]["rmse"]
+                          for mt in mats}
+    gaps = []
+    for m, cells in tg["table6"]["models"].items():
+        if m in ("ns_ar", "ns_var", "rw"):
+            continue
+        for mt, v in cells.items():
+            mine = sm("targets", "12", m, mt) / sm("targets", "12", "rw", mt)
+            gaps.append(abs(mine - v["rmse"] / tg["table6"]["models"]["rw"][mt]["rmse"]))
+    P["ratio_gap_other_max"] = max(gaps)
+    P["ext_years"] = int(cfg["extension"]["oos_end"][:4]) - int(cfg["extension"]["oos_start"][:4]) + 1
+    t6 = tg["table6"]["models"]
+    P["paper_beats12"] = sum(t6["ns_ar"][str(mt)]["rmse"] < t6["rw"][str(mt)]["rmse"] for mt in mats)
+    P["paper_best12"] = sum(min(t6, key=lambda m: t6[m].get(str(mt), {"rmse": np.inf})["rmse"]) == "ns_ar" for mt in mats)
+    P["rmse_hits_targets"] = round(res["rmse_share"]["targets"] * res["rmse_cells"])
+    P["rmse_hits_registered"] = round(res["rmse_share"]["registered"] * res["rmse_cells"])
+    res["prose"] = P
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ registered window. Under the paper's window every one of the 134 RMSE cells in T
 paper, but Nelson-Siegel with AR(1) factors beats the random walk a year ahead at four maturities, not five, and is
 the best model at only two. None of its Diebold-Mariano statistics against the random walk is significant.
 
-The gap is in one row. The other models' mean errors at 3 months match Table 6 within about 0.07; NS-AR's is
+The gap is in one row. The other models' mean errors at 3 months match Table 6 within about 0.1; NS-AR's is
 about half a point lower than the paper's. statsmodels OLS gives the same factor forecast as my code to 1e-14. As
 post hoc diagnostics I tried an iterated one-step AR(1) and a direct regression fitted once on the whole sample (a
 look-ahead, not a real forecast); neither reproduces the paper's row, so I report the gap as unexplained.
@@ -46,3 +46,15 @@ After 2000 the result reverses: from 2001 to 2025 NS-AR is worse than the random
 horizon, and the Diebold-Mariano statistics against it are significant at 10% at most maturities. The Liu-Wu
 yields stay within 0.07 points of the Fed's GSW curve on average at every maturity, and QuantLib reproduces every forward rate the forward-rate
 regressions use to rounding error.
+
+## 3. Notebook, documents, tests and the portfolio card
+
+Wrote the notebook (tools/make_notebook.py), the README, MODEL_CARD and project page templates, the tests and the
+card. Every number in them is a token filled from results.json, targets.json or config.yaml.
+
+Checking the prose against the data turned up four things. Entry 2 said the other models' 3-month biases match within
+about 0.07; the largest gap is about 0.1, and I corrected it. A sentence blaming the registered window's worse
+numbers on 1993 had the year wrong: the window drops the 1994 targets, the year yields jumped, which is when a
+no-change forecast does worst. I had typed the paper's 10-year ratio and the paper's "5 of 5" into the text; both are
+now computed from targets.json. And I had written that every RMSE cell was within the tolerance, which is true on the
+paper's window only, so the count is now a token for each window.

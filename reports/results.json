@@ -431,6 +431,11 @@
   "curvature": 0.9972723663234584
  },
  "factor_pair_corr_max": 0.5504490406407746,
+ "worst_fit_maxabs": 0.29002552487242106,
+ "y1994": {
+  "3": 2.57677935942364,
+  "120": 1.7278896712339105
+ },
  "fit_months": {
   "best": "1992-08",
   "median": "1994-01",
@@ -6265,7 +6270,7 @@
      "Paper's window (post hoc)": "same"
     },
     {
-     "Claim": "Each factor correlates with its empirical proxy at |r| >= 0.95, paper's sign",
+     "Claim": "Each factor correlates with its empirical proxy at abs(r) >= 0.95, paper's sign",
      "Registered": "pass",
      "Paper's window (post hoc)": "same"
     },
@@ -6320,7 +6325,178 @@
      "Paper's window (post hoc)": "fail"
     }
    ]
+  },
+  "ns_ar_variants": {
+   "columns": [
+    "Version",
+    "Statistic",
+    "3m",
+    "1y",
+    "3y",
+    "5y",
+    "10y"
+   ],
+   "rows": [
+    {
+     "Version": "Direct regression (the paper's method, my code)",
+     "Statistic": "mean error",
+     "3m": "-0.366",
+     "1y": "-0.299",
+     "3y": "-0.568",
+     "5y": "-0.757",
+     "10y": "-0.882"
+    },
+    {
+     "Version": "Direct regression (the paper's method, my code)",
+     "Statistic": "RMSE",
+     "3m": "0.852",
+     "1y": "0.843",
+     "3y": "1.011",
+     "5y": "1.120",
+     "10y": "1.145"
+    },
+    {
+     "Version": "Iterated one-step AR(1)",
+     "Statistic": "mean error",
+     "3m": "-0.090",
+     "1y": "0.007",
+     "3y": "-0.196",
+     "5y": "-0.343",
+     "10y": "-0.422"
+    },
+    {
+     "Version": "Iterated one-step AR(1)",
+     "Statistic": "RMSE",
+     "3m": "0.833",
+     "1y": "0.899",
+     "3y": "0.965",
+     "5y": "0.990",
+     "10y": "0.944"
+    },
+    {
+     "Version": "Direct, fitted once on the whole sample (look-ahead)",
+     "Statistic": "mean error",
+     "3m": "0.112",
+     "1y": "0.191",
+     "3y": "0.003",
+     "5y": "-0.113",
+     "10y": "-0.148"
+    },
+    {
+     "Version": "Direct, fitted once on the whole sample (look-ahead)",
+     "Statistic": "RMSE",
+     "3m": "0.679",
+     "1y": "0.796",
+     "3y": "0.868",
+     "5y": "0.871",
+     "10y": "0.813"
+    },
+    {
+     "Version": "Paper, Table 6",
+     "Statistic": "mean error",
+     "3m": "0.150",
+     "1y": "0.173",
+     "3y": "-0.123",
+     "5y": "-0.337",
+     "10y": "-0.531"
+    },
+    {
+     "Version": "Paper, Table 6",
+     "Statistic": "RMSE",
+     "3m": "0.739",
+     "1y": "0.841",
+     "3y": "0.918",
+     "5y": "0.978",
+     "10y": "0.981"
+    }
+   ]
   }
  },
- "runtime_s": 5.740521669387817
+ "prose": {
+  "lam_peak": "29.4",
+  "lam_30": "0.0598",
+  "ratio12_registered": {
+   "3": 0.8554639970877506,
+   "12": 0.8868243128059113,
+   "36": 1.0245106276520468,
+   "60": 1.1375955048622877,
+   "120": 1.2671163293034398
+  },
+  "beats12_registered": 2,
+  "best12_registered": "AR(1) principal components, AR(1) principal components, AR(1) on yields, ECM, two common trends, ECM, two common trends",
+  "dm12_sig_registered": 0,
+  "dm12_min_registered": -0.6658078451319588,
+  "rw_gap_registered": 0.21623014838844845,
+  "ratio12_targets": {
+   "3": 0.8424074502797452,
+   "12": 0.7202025969681851,
+   "36": 0.8227223832483248,
+   "60": 0.9594419383270182,
+   "120": 1.127022400961994
+  },
+  "beats12_targets": 4,
+  "best12_targets": "AR(1) principal components, Nelson-Siegel, AR(1) factors, Nelson-Siegel, AR(1) factors, AR(1) on yields, ECM, two common trends",
+  "dm12_sig_targets": 0,
+  "dm12_min_targets": -1.080460048477678,
+  "rw_gap_targets": 0.05373556636953891,
+  "rw12_3m_registered": 0.8883603920810074,
+  "rw12_3m_targets": 1.0112047673499658,
+  "ns_bias3": -0.3664119183426774,
+  "ns_bias3_gap": -0.5164119183426774,
+  "other_bias3_gap_max": 0.10128783944973674,
+  "ns_sd_gap_max": 0.09033625708939397,
+  "ext_worse_all_registered": true,
+  "ext_ratio12_registered": {
+   "3": 1.1935998302005653,
+   "12": 1.2096469163438581,
+   "36": 1.2777412365874834,
+   "60": 1.3040583360111044,
+   "120": 1.1882147637634382
+  },
+  "ext_dm_sig_registered": {
+   "1": 4,
+   "6": 5,
+   "12": 5
+  },
+  "ext_n12_registered": 288,
+  "ext_worse_all_targets": true,
+  "ext_ratio12_targets": {
+   "3": 1.1516402744061562,
+   "12": 1.1585773168425229,
+   "36": 1.2436001059924155,
+   "60": 1.2811316231717524,
+   "120": 1.1897733421466647
+  },
+  "ext_dm_sig_targets": {
+   "1": 4,
+   "6": 5,
+   "12": 5
+  },
+  "ext_n12_targets": 300,
+  "ext_bias_ns_lo": -0.5623791571780763,
+  "ext_bias_ns_hi": -0.36182223466735614,
+  "ext_bias_rw_lo": -0.09592992792574051,
+  "ext_bias_rw_hi": -0.07163502095380093,
+  "ext_ratio12_min": 1.1516402744061562,
+  "ext_ratio12_max": 1.2811316231717524,
+  "ratio12_t_min": 0.7202025969681851,
+  "ratio12_t_max": 1.127022400961994,
+  "lam_best_rmse_gap": 0.006008868946740353,
+  "sse_gain": 0.010771489582147353,
+  "loading_gap_30": 4.118842993561245e-05,
+  "paper_ratio12": {
+   "3": 0.7252208047105005,
+   "12": 0.7025898078529657,
+   "36": 0.7421180274858529,
+   "60": 0.8211586901763224,
+   "120": 0.932509505703422
+  },
+  "ratio_gap_other_max": 0.2453817007446537,
+  "ext_years": 25,
+  "paper_beats12": 5,
+  "paper_best12": 5,
+  "rmse_hits_targets": 134,
+  "rmse_hits_registered": 120
+ },
+ "runtime_s": 5.62437105178833
 }

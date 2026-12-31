@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can three numbers forecast the Treasury yield curve? Diebold and Li (2006) replication</title>
+<meta name="description" content="A replication of Diebold and Li (2006): Nelson-Siegel level, slope and curvature factors, twelve forecasting models, Diebold-Mariano tests, and an out-of-sample test from 2001.">
+<!-- Generated from docs/index.template.html by tools/render.py. Every number comes from reports/results.json. -->
+<style>
+  :root { --ink: #191919; --ink2: #666666; --accent: #1d5fb0; --deep: #0f2f57; --card: #f3f6fa; --line: #dde3ea; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8ecf0; --ink2: #a8b2bd; --accent: #7fb2ee; --card: #18212b; --line: #2a3644; --bg: #0f151c; }
+    figure img { background: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; line-height: 1.2; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.hero { background: #0f2f57; color: #fff; padding: 64px 0 48px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 50px); margin: 0 0 12px; }
+  .hero p.lead { font-size: 20px; color: #e3ecf7; max-width: 780px; margin: 0 0 26px; }
+  .hero .meta { color: #a9c4e6; font-size: 15px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: #f47230; color: #191919; }
+  .btn.ghost { border: 1.5px solid #a9c4e6; color: #fff; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding: 12px 24px; font-size: 15px; white-space: nowrap; }
+  nav.toc a { text-decoration: none; color: var(--ink2); }
+  section { padding: 48px 0 8px; }
+  section h2 { font-size: 30px; margin: 0 0 8px; }
+  p.sub { color: var(--ink2); max-width: 800px; margin-top: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 24px 0; }
+  .stat { background: var(--card); border-radius: 12px; padding: 20px; }
+  .stat .n { font-family: Cambria, Georgia, serif; font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .l { font-weight: 700; }
+  .stat .s { color: var(--ink2); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; }
+  th { text-align: left; background: #0f2f57; color: #fff; padding: 9px 11px; font-weight: 600; }
+  td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+  .note { background: var(--card); border-left: 4px solid #f47230; border-radius: 8px; padding: 16px 20px; margin: 24px 0; }
+  code { font-size: 15px; }
+  footer { margin-top: 56px; padding: 28px 0 44px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Can three numbers forecast the Treasury yield curve?</h1>
+    <p class="lead">A replication of Diebold and Li (2006): Nelson-Siegel factors fitted to every month's zero yields,
+      forecast with AR(1)s and compared with ten other models and the random walk, on public data from the same CRSP
+      quotes, then tested on the {{results.prose.ext_years}} years after the paper.</p>
+    <div class="btns">
+      <a class="btn primary" href="#results">See the results</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/yield-curve-forecasting-diebold-li-2006">Code on GitHub</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/yield-curve-forecasting-diebold-li-2006/blob/main/notebooks/Diebold_Li_Replication.ipynb">The notebook</a>
+      <a class="btn ghost" href="https://doi.org/{{config.paper.doi}}">The paper</a>
+    </div>
+    <div class="meta">Shubham Oza &middot; Independent project, paper replication &middot; yields to {{results.data.last}}</div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#results">Results</a><a href="#factors">Factors</a><a href="#forecasts">Forecasts</a>
+  <a href="#after">After 2000</a><a href="#checks">Checks</a><a href="#limits">Limits</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="results">
+  <h2>Results at a glance</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">{{results.factor_corr.slope:.2f}}</div><div class="l">correlation of beta 2 with the 10-year minus 3-month spread</div>
+      <div class="s">paper: {{targets.factor_corr.slope}}; the factors are level, slope and curvature</div></div>
+    <div class="stat"><div class="n">{{results.prose.beats12_targets}} of 5</div><div class="l">maturities where Nelson-Siegel beats the random walk a year ahead</div>
+      <div class="s">paper: {{results.prose.paper_beats12}} of 5; none of my gains is significant</div></div>
+    <div class="stat"><div class="n">{{results.prose.rmse_hits_targets}}</div><div class="l">RMSE cells of Tables 4 to 6 within {{config.claims.rmse_tol_rel:.0%}} of the paper</div>
+      <div class="s">out of {{results.rmse_cells}}, on the paper's evaluation window</div></div>
+    <div class="stat"><div class="n">{{results.prose.ext_ratio12_min:.2f}}&ndash;{{results.prose.ext_ratio12_max:.2f}}</div><div class="l">Nelson-Siegel RMSE over random walk, 2001 to {{config.extension.oos_end}}</div>
+      <div class="s">a year ahead; above 1 at every maturity and horizon</div></div>
+  </div>
+  <p class="sub">{{results.n_pass}} of {{results.n_claims}} pre-registered claims hold, scored on the registered forecast
+    window. The last column re-scores the forecasting claims on the paper's window, which I found after the first run.</p>
+  <div class="scroll">{{htmltable:claims}}</div>
+</section>
+
+<section id="factors">
+  <h2>The curve as three numbers</h2>
+  <p class="sub">With lambda = {{targets.lambda.value}} the curvature loading peaks at {{results.prose.lam_peak}} months, not
+    the 30 the paper states. Each month's fit leaves a mean residual RMSE of {{results.resid_rmse_mean:.3f}} points, and
+    the factors match Table 3's means within {{results.claims.table3_means.value:.2f}} and its unit-root pattern.</p>
+  <figure><img src="figures/fig2_loadings.png" alt="The three Nelson-Siegel loadings against maturity, with the curvature peak marked"></figure>
+  <figure><img src="figures/fig3_factors.png" alt="The three fitted factors against the empirical level, slope and curvature, 1985 to 2000"></figure>
+  <div class="scroll">{{htmltable:table3}}</div>
+</section>
+
+<section id="forecasts">
+  <h2>Forecasts, 1994 to 2000</h2>
+  <p class="sub">On the paper's window the random walk matches Table 6 within {{results.prose.rw_gap_targets:.0%}} and every
+    competitor's row tracks the paper. Nelson-Siegel's does not: its 3-month mean error is {{results.prose.ns_bias3:.2f}}
+    against the paper's {{targets.table6.models.ns_ar.3.mean:.2f}}, and a year ahead it is the best model at
+    {{results.claims_post_hoc.h12_ns_best_all.value}} of 5 maturities.</p>
+  <figure><img src="figures/fig5_rmse_ratio_h12.png" alt="Heat maps of 12-month RMSE relative to the random walk for twelve models, paper and replication"></figure>
+  <figure><img src="figures/fig6_ns_vs_rw.png" alt="Nelson-Siegel RMSE over random walk RMSE by maturity at 1, 6 and 12 months, paper and replication"></figure>
+  <div class="scroll">{{htmltable:rmse_targets_h12}}</div>
+  <div class="scroll">{{htmltable:dm_targets}}</div>
+</section>
+
+<section id="after">
+  <h2>After the paper</h2>
+  <p class="sub">From 2001 to {{config.extension.oos_end}} Nelson-Siegel loses to the random walk at every maturity and horizon.
+    A year ahead its mean error is {{results.prose.ext_bias_ns_lo:.2f}} to {{results.prose.ext_bias_ns_hi:.2f}} points: the AR(1)
+    factors kept pulling yields back toward their post-1985 average while yields sat near zero.</p>
+  <figure><img src="figures/fig7_extension.png" alt="Cumulative squared-error difference between random walk and Nelson-Siegel, 2001 to 2025, by maturity"></figure>
+  <div class="scroll">{{htmltable:ext_targets}}</div>
+</section>
+
+<section id="checks">
+  <h2>Checks</h2>
+  <p class="sub">The Liu-Wu yields stay within {{results.gsw_mad_max:.3f}} points of the Fed's GSW curve on average at every
+    maturity. QuantLib reproduces all {{results.quantlib.n_pairs}} forward rates the forward-rate regressions use. Choosing lambda
+    by fit ({{results.lambda_fit.best}}) moves the 12-month NS-AR RMSE by at most {{results.prose.lam_best_rmse_gap:.3f}}.</p>
+  <figure><img src="figures/fig1_yields.png" alt="Three-month, two-year and ten-year zero yields, 1985 to 2025"></figure>
+  <div class="scroll">{{htmltable:gsw}}</div>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <p class="sub">Not the authors' data: Liu-Wu yields are smoothed, and the Nelson-Siegel gap may come from the long end. The
+    Diebold-Mariano test is asymptotic with {{results.forecast.targets.12.n}} overlapping errors. One expanding window from
+    1985, as in the paper.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">Shubham Oza &middot; <a href="https://shubhamozza.github.io/shubhamoza.github.io/">Portfolio</a> &middot;
+  Every number on this page is generated from reports/results.json.</div></footer>
+</body>
+</html>

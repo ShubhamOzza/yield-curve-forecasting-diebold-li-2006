@@ -1,0 +1,13 @@
+{
+ "tag": "Replication",
+ "title": "Can Three Numbers Forecast the Yield Curve? Replicating Diebold and Li (2006)",
+ "desc": "Rebuilt Diebold and Li's Nelson-Siegel yield curve forecasts on public CRSP-based zero yields: level, slope and curvature factors, twelve forecasting models and Diebold-Mariano tests. The factors replicate Table 3, but a year ahead Nelson-Siegel beats the random walk at 4 of 5 maturities, never significantly, and from 2001 to 2025-12 it loses at every maturity (1.15 to 1.28 times the random walk's RMSE). Cross-checked against the Fed's GSW curve and QuantLib. 10 of 15 pre-registered claims hold.",
+ "stack": [
+  "Python",
+  "statsmodels",
+  "QuantLib",
+  "Fed GSW"
+ ],
+ "page": "projects/yield-curve-forecasting-diebold-li-2006.html",
+ "thumb": "<svg viewBox=\"0 0 320 160\" preserveAspectRatio=\"none\"><text x=\"160\" y=\"16\" font-family=\"IBM Plex Mono,monospace\" font-size=\"8.5\" fill=\"rgba(20,30,20,.45)\" text-anchor=\"middle\">NELSON-SIEGEL RMSE / RANDOM WALK, 12M AHEAD</text><line x1=\"20\" y1=\"86.2\" x2=\"300\" y2=\"86.2\" stroke=\"rgba(20,30,20,.35)\" stroke-width=\"1\"/><path d=\"M30.0,128.8 L92.0,132.3 L154.0,126.1 L216.0,113.9 L278.0,96.7\" fill=\"none\" stroke=\"#9aa5b1\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><text x=\"282.0\" y=\"99.7\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"#9aa5b1\" text-anchor=\"end\" dx=\"-6\" dy=\"-6\">paper</text><path d=\"M30.0,110.6 L92.0,129.5 L154.0,113.7 L216.0,92.5 L278.0,66.6\" fill=\"none\" stroke=\"#257de0\" stroke-width=\"2\"/><text x=\"282.0\" y=\"69.6\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"#257de0\" text-anchor=\"end\" dx=\"-6\" dy=\"-6\">1994-2000</text><path d=\"M30.0,62.8 L92.0,61.7 L154.0,48.5 L216.0,42.7 L278.0,56.9\" fill=\"none\" stroke=\"#f47230\" stroke-width=\"2\"/><text x=\"282.0\" y=\"59.9\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"#f47230\" text-anchor=\"end\" dx=\"-6\" dy=\"-6\">2001-2025</text><text x=\"30.0\" y=\"154\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"rgba(20,30,20,.55)\" text-anchor=\"middle\">3m</text><text x=\"92.0\" y=\"154\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"rgba(20,30,20,.55)\" text-anchor=\"middle\">1y</text><text x=\"154.0\" y=\"154\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"rgba(20,30,20,.55)\" text-anchor=\"middle\">3y</text><text x=\"216.0\" y=\"154\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"rgba(20,30,20,.55)\" text-anchor=\"middle\">5y</text><text x=\"278.0\" y=\"154\" font-family=\"IBM Plex Mono,monospace\" font-size=\"7.5\" fill=\"rgba(20,30,20,.55)\" text-anchor=\"middle\">10y</text></svg>"
+}
