@@ -41,8 +41,8 @@ def thumb(ctx: dict) -> str:
         d = " ".join(f"{'M' if i == 0 else 'L'}{x(i):.1f},{y(vals_[m]):.1f}" for i, m in enumerate(mats))
         parts.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="2"'
                      + (f' stroke-dasharray="{dash}"' if dash else "") + "/>")
-        parts.append(f'<text x="{x(4) + 4:.1f}" y="{y(vals_[mats[-1]]) + 3:.1f}" font-family="IBM Plex Mono,monospace" '
-                     f'font-size="7.5" fill="{col}" text-anchor="end" dx="-6" dy="-6">{lab}</text>')
+        parts.append(f'<text x="{x(0) - 6:.1f}" y="{y(vals_[mats[0]]) - 6:.1f}" font-family="IBM Plex Mono,monospace" '
+                     f'font-size="7.5" fill="{col}" text-anchor="start">{lab}</text>')
     labs = {"3": "3m", "12": "1y", "36": "3y", "60": "5y", "120": "10y"}
     for i, m in enumerate(mats):
         parts.append(f'<text x="{x(i):.1f}" y="154" font-family="IBM Plex Mono,monospace" font-size="7.5" '
